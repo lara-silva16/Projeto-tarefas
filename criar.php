@@ -1,50 +1,69 @@
 <?php
 require __DIR__ . '/config/database.php';
 
+$erros = [];
+$titulo = '';
+$descricao = '';
+$status = 'pendente';
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $titulo = $_POST['titulo'] ?? '';
-    $descricao = $_POST['descricao'] ?? '';
-    
-    if (!empty($titulo)) {
-        $sql = "INSERT INTO tarefas (titulo, descricao, status) VALUES (?, ?, 'pendente')";
+    $titulo = trim($_POST['titulo'] ?? '');
+    $descricao = trim($_POST['descricao'] ?? '');
+    $status = $_POST['status'] ?? 'pendente';
+
+    if ($titulo === '') {
+        $erros[] = 'Informe o título da tarefa.';
+    }
+
+    if (count($erros) === 0) {
+        $sql = 'INSERT INTO tarefas (titulo, descricao, status) 
+                VALUES (:titulo, :descricao, :status)';
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([$titulo, $descricao]);
-        
+        $stmt->execute([
+            ':titulo'    => $titulo,
+            ':descricao' => $descricao,
+            ':status'    => $status,
+        ]);
+
         header('Location: index.php');
         exit;
     }
 }
 ?>
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Nova Tarefa</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 20px; }
-        form { max-width: 500px; margin-top: 20px; }
-        label { display: block; margin-top: 15px; font-weight: bold; }
-        input, textarea { width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; }
-        button { background: #4B0082; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin-top: 20px; }
-        a { display: inline-block; margin-top: 20px; color: #4B0082; text-decoration: none; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nova tarefa</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <main class="container">
+        <h1>Nova tarefa</h1>
 
-    <h1>Nova Tarefa</h1>
+        <?php foreach ($erros as $erro): ?>
+            <p style="color: red;"><?= htmlspecialchars($erro, ENT_QUOTES, 'UTF-8') ?></p>
+        <?php endforeach; ?>
 
-    <form method="POST" action="criar.php">
-        <label for="titulo">Título * (máximo 100 caracteres):</label>
-        <input type="text" id="titulo" name="titulo" maxlength="100" oninput="document.getElementById('contador').textContent = this.value.length + '/100'">
-        <small id="contador">0/100</small>
+        <form method="post" action="criar.php">
+            <label for="titulo">Título *</label>
+            <input type="text" id="titulo" name="titulo" maxlength="100"
+                   value="<?= htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8') ?>">
 
-        <label for="descricao">Descrição:</label>
-        <textarea id="descricao" name="descricao" rows="4"></textarea>
+            <label for="descricao">Descrição</label>
+            <textarea id="descricao" name="descricao" rows="4"><?= htmlspecialchars($descricao, ENT_QUOTES, 'UTF-8') ?></textarea>
 
-        <button type="submit">Cadastrar</button>
-    </form>
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                <option value="pendente" <?= $status === 'pendente' ? 'selected' : '' ?>>Pendente</option>
+                <option value="em_andamento" <?= $status === 'em_andamento' ? 'selected' : '' ?>>Em andamento</option>
+                <option value="concluida" <?= $status === 'concluida' ? 'selected' : '' ?>>Concluída</option>
+            </select>
 
-    <a href="index.php">← Voltar para a lista</a>
-
+            <button type="submit">Salvar</button>
+            <a href="index.php" style="margin-left: 10px;">Cancelar</a>
+        </form>
+    </main>
 </body>
 </html>
