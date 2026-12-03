@@ -5,4 +5,3 @@ CREATE TABLE IF NOT EXISTS tarefas (
     status VARCHAR(20) NOT NULL DEFAULT 'pendente'
         CHECK (status IN ('pendente', 'em_andamento', 'concluida')),
     criada_em TIMESTAMP NOT NULL DEFAULT NOW()
-);
