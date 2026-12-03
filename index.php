@@ -45,6 +45,8 @@ function traduzStatus($valor) {
                     <th>Descrição</th>
                     <th>Status</th>
                     <th>Criada em</th>
+                    <th>Ações</th>
+                    
                 </tr>
             </thead>
             <tbody>
@@ -55,7 +57,12 @@ function traduzStatus($valor) {
                     <td><?= htmlspecialchars($tarefa['descricao'] ?? '') ?></td>
                     <td><?= htmlspecialchars(traduzStatus($tarefa['status'])) ?></td>
                     <td><?= date('d/m/Y H:i', strtotime($tarefa['criada_em'])) ?></td>
+                <td>
+                   <a href="editar.php?id=<?= $tarefa['id'] ?>">Editar</a>
+             </td>
+
                 </tr>
+                
                 <?php endforeach; ?>
             </tbody>
         </table>
