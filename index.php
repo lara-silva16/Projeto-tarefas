@@ -61,7 +61,8 @@ function traduzStatus($valor) {
                    <a href="editar.php?id=<?= $tarefa['id'] ?>">Editar</a>
              
                   <form action="excluir.php" method="POST" style="display:inline" onsubmit="return confirm('Tem certeza que deseja excluir esta tarefa?')">
-                     <input type="hidden" name="id" value="<?= $tarefa['id'] ?>">
+                     onsubmit="return confirm('Excluir esta tarefa?');">
+                  <input type="hidden" name="id" value="<?= $tarefa['id'] ?>">
                      <button type="submit" style="background:none; border:none; color:red; cursor:pointer; padding:0 8px">Excluir</button>
                   </form>
              
